@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: http: data:; connect-src 'self' https://*.firebaseio.com; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: http: data:; connect-src https://*.firebaseio.com; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RasVibe – মুভি প্রিভিউ</title>
 <meta name="description" content="RasVibe অ্যাপে এই মুভিটি দেখুন।">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -193,10 +193,6 @@
   "use strict";
 
   /* ---------- কনফিগ ---------- */
-  /* নিরাপদ লিস্ট: এই রিপোর GitHub Action প্রতি ঘণ্টায় output_movies.json থেকে বানায় (শুধু id, title, img) */
-  var SHARD_SIZE = 100;
-  var FULL_LIST = "movies.json";
-  function shardUrl(id) { return /^\d+$/.test(id) ? "movies/" + Math.floor(Number(id) / SHARD_SIZE) + ".json" : "movies/other.json"; }
   var APK_SOURCES = [
     "https://snttnew-default-rtdb.firebaseio.com/apk_url.json",
     "https://rasvibe-76ab2-default-rtdb.firebaseio.com/apk_url.json"
@@ -205,8 +201,6 @@
   var DEEP_SCHEME = "rasvibe://open?id=";
   var FALLBACK_DELAY = 1800;
 
-  /* শুধু এই ফিল্ডগুলোই মেমোরিতে রাখা হয়; বাকি সব (link, video_url ইত্যাদি) পার্স করার সময়ই বাদ। */
-  var ALLOWED = { id: 1, title: 1, img: 1, thumbnail: 1, year: 1 };
   var VIDEO_EXT = /\.(mp4|m3u8|mkv|avi|mov|webm|ts|flv)(\?|\||#|$)/i;
 
   var FALLBACK_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
@@ -228,7 +222,7 @@
       badLinkT: "লিংকটি সঠিক নয়", badLinkX: "এই লিংকে কোনো মুভি আইডি নেই। সঠিক শেয়ার লিংক দিয়ে আবার চেষ্টা করুন।",
       nfT: "মুভিটি পাওয়া যায়নি", nfX: "আইডি {id} এর কোনো মুভি খুঁজে পাওয়া যায়নি। হয়তো মুভিটি সরিয়ে ফেলা হয়েছে, তবে অ্যাপে অন্য অনেক মুভি দেখতে পারবেন।",
       netT: "লোড করা যায়নি", netX: "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
-      untitled: "নামহীন মুভি", pageTitle: "RasVibe – মুভি প্রিভিউ"
+      untitled: "RasVibe মুভি", pageTitle: "RasVibe – মুভি প্রিভিউ"
     },
     en: {
       loading: "Loading", exclusive: "RASVIBE EXCLUSIVE", watch: "Watch in RasVibe app",
@@ -240,7 +234,7 @@
       badLinkT: "Invalid link", badLinkX: "This link has no movie ID. Please try again with a correct share link.",
       nfT: "Movie not found", nfX: "No movie was found with ID {id}. It may have been removed, but you can watch many other movies in the app.",
       netT: "Couldn't load", netX: "Please check your internet connection and try again.",
-      untitled: "Untitled movie", pageTitle: "RasVibe – Movie Preview"
+      untitled: "RasVibe movie", pageTitle: "RasVibe – Movie Preview"
     }
   };
   var LANG_KEY = "rasvibe_share_lang";
@@ -276,21 +270,13 @@
     try { return encodeURI(decodeURI(url)); } catch (e) { return ""; }
   }
 
-  function parseTitle(t, yearField) {
-    t = String(t || "").replace(/\s+/g, " ").trim();
-    var m = t.match(/^(.*?)\s*\(((?:19|20)\d{2})\)\s*(.*)$/);
+  function parseTitle(raw, yearField) {
+    var s = String(raw || "").replace(/\s+/g, " ").trim();
+    var m = s.match(/^(.*?)\s*\(((?:19|20)\d{2})\)\s*(.*)$/);
     var year = yearField ? String(yearField) : (m ? m[2] : "");
-    var name = m && m[1] ? m[1] : t;
+    var name = m && m[1] ? m[1] : s;
     var tags = m ? m[3] : "";
     return { name: name || t("untitled"), year: year, tags: tags };
-  }
-
-  /* JSON reviver: অনুমোদিত নয় এমন কী এবং ভিডিও-সদৃশ যেকোনো স্ট্রিং সাথে সাথে বাদ দেয় */
-  function reviver(key, value) {
-    if (key === "" || /^\d+$/.test(key)) return value;
-    if (!ALLOWED[key]) return undefined;
-    if (typeof value === "string" && VIDEO_EXT.test(value)) return undefined;
-    return value;
   }
 
   function fetchJSON(url, ms) {
@@ -396,40 +382,11 @@
       showErrorKey("badLinkT", "badLinkX", false);
       return;
     }
-    /* নতুন লিংকে টাইটেল সাথেই থাকে (&t=...): কোনো লিস্ট লোড না করেই সরাসরি দেখানো হয় */
+    /* লিংকের সাথেই টাইটেল থাকে (&t=...): কোনো মুভি লিস্ট বা JSON লোড করা হয় না */
     var linkTitle = (new URLSearchParams(location.search).get("t") || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 150);
-    if (linkTitle && !VIDEO_EXT.test(linkTitle) && !/:\/\//.test(linkTitle)) {
-      render({ id: id, title: linkTitle, img: "" }, id);
-      return;
-    }
-    /* পুরনো লিংক (শুধু id): নিরাপদ লিস্ট থেকে খোঁজা হয় */
-    function findIn(txt) {
-      var list = JSON.parse(txt, reviver);
-      if (!Array.isArray(list)) return null;
-      for (var i = 0; i < list.length; i++) {
-        if (list[i] && String(list[i].id) === id) return list[i];
-      }
-      return null;
-    }
-    function notFound() {
-      showErrorKey("nfT", "nfX", false, { id: id });
-    }
-    function done(found) {
-      if (!found) return notFound();
-      render({ id: found.id, title: found.title, img: found.img, thumbnail: found.thumbnail, year: found.year }, id);
-    }
-    /* আগে ছোট ভাগটা (~২০ KB), না পেলে পুরো নিরাপদ লিস্ট */
-    fetchJSON(shardUrl(id), 12000).then(function (txt) {
-      var f = findIn(txt);
-      if (f) return done(f);
-      return fetchJSON(FULL_LIST, 20000).then(function (t2) { done(findIn(t2)); });
-    }).catch(function (e) {
-      if (e && /HTTP 404/.test(e.message)) {
-        return fetchJSON(FULL_LIST, 20000).then(function (t2) { done(findIn(t2)); })
-          .catch(function () { showErrorKey("netT", "netX", true); });
-      }
-      showErrorKey("netT", "netX", true);
-    });
+    if (!linkTitle || VIDEO_EXT.test(linkTitle) || /:\/\//.test(linkTitle)) linkTitle = "";
+    /* পুরনো লিংকে (&t= নেই) সাধারণ নাম দেখায়; অ্যাপ খোলার বোতাম আগের মতোই কাজ করে */
+    render({ id: id, title: linkTitle, img: "" }, id);
   }
 
   function applyLang(l) {
