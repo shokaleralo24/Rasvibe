@@ -1,200 +1,379 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RasVibe</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0d1117;
-      color: #f0f6fc;
-      padding: 20px;
-      text-align: center;
-    }
-    .card {
-      width: 100%;
-      max-width: 380px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 28px 20px;
-    }
-    .spinner {
-      width: 38px;
-      height: 38px;
-      border: 4px solid rgba(255, 255, 255, 0.15);
-      border-top-color: #2f81f7;
-      border-radius: 50%;
-      margin: 0 auto 18px;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    h1 {
-      font-size: 20px;
-      margin-bottom: 8px;
-    }
-    p {
-      font-size: 14px;
-      color: #8b949e;
-      margin-bottom: 18px;
-      line-height: 1.5;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: http: data:; connect-src 'self' https://*.firebaseio.com; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RasVibe – মুভি প্রিভিউ</title>
+<meta name="description" content="RasVibe অ্যাপে এই মুভিটি দেখুন।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07080c; --card:#11131a; --card2:#171a23; --line:rgba(255,255,255,.08);
+    --text:#f4f5f8; --muted:#9aa1b2; --accent:#e50914; --accent2:#ff3d47; --ok:#22c55e;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;background:var(--bg);color:var(--text);
+    font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{display:flex;justify-content:center;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+  .backdrop{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;
+    filter:blur(40px) saturate(1.3);opacity:.35;transform:scale(1.2);transition:opacity .6s}
+  .backdrop::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(7,8,12,.55) 0%,rgba(7,8,12,.9) 55%,var(--bg) 100%)}
+  .wrap{position:relative;z-index:1;width:100%;max-width:480px;padding:0 18px}
 
-    /* নোটিফিকেশন ব্যানার */
-    .notice {
-      display: none;
-      background: rgba(248, 81, 73, 0.14);
-      border: 1px solid rgba(248, 81, 73, 0.45);
-      color: #ffa198;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.5;
-      margin-bottom: 18px;
-    }
-    .notice.show {
-      display: block;
-    }
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.3px}
+  .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),#8b0a12);box-shadow:0 6px 18px rgba(229,9,20,.35)}
+  .logo svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+  .brand b{color:var(--accent2)}
+  .badge{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:999px;
+    background:rgba(255,255,255,.03)}
 
-    .btn {
-      display: inline-block;
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: #238636;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 15px;
-      margin-bottom: 10px;
-    }
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .poster{position:relative;aspect-ratio:16/10;background:#0c0e13;overflow:hidden}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s, transform 6s ease-out}
+  .poster img.loaded{opacity:1;transform:scale(1.04)}
+  .poster::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(17,19,26,.95) 100%)}
+  .play-btn{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:74px;height:74px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+    background:rgba(229,9,20,.92);box-shadow:0 0 0 10px rgba(229,9,20,.18),0 12px 30px rgba(0,0,0,.5);
+    transition:transform .2s}
+  .play-btn:active{transform:translate(-50%,-50%) scale(.92)}
+  .play-btn svg{width:28px;height:28px;fill:#fff;margin-left:5px}
+  .play-btn::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(229,9,20,.5);
+    animation:pulse 2s infinite}
+  @keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+  .chip{position:absolute;z-index:2;top:12px;left:12px;font-size:11px;font-weight:700;letter-spacing:.6px;
+    background:rgba(0,0,0,.6);backdrop-filter:blur(6px);border:1px solid var(--line);padding:5px 10px;border-radius:8px}
 
-    /* ডাউনলোড বাটন শুরুতে লুকানো থাকবে, অ্যাপ না থাকলে দৃশ্যমান হবে */
-    .btn-download {
-      display: none;
-      background: #1f6feb;
-      color: #ffffff;
-      font-size: 14px;
-    }
-    .btn-download.show {
-      display: inline-block;
-    }
-  </style>
+  .body{padding:18px 18px 20px}
+  h1{font-size:22px;line-height:1.3;font-weight:700;word-break:break-word}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .meta span{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);
+    padding:4px 10px;border-radius:999px}
+  .meta .year{color:#fff;background:rgba(229,9,20,.18);border-color:rgba(229,9,20,.35)}
+  .notice{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:14px;
+    background:rgba(229,9,20,.08);border:1px solid rgba(229,9,20,.25);font-size:14.5px;line-height:1.55}
+  .notice svg{flex:none;width:20px;height:20px;fill:var(--accent2);margin-top:2px}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:16px;
+    padding:15px 18px;border-radius:14px;border:0;cursor:pointer;font:inherit;font-size:16.5px;font-weight:700;
+    text-decoration:none;transition:transform .15s, filter .15s}
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:20px;height:20px;fill:currentColor}
+  .btn-primary{color:#fff;background:linear-gradient(135deg,var(--accent2),var(--accent));
+    box-shadow:0 10px 25px rgba(229,9,20,.35)}
+  .btn-ghost{color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line)}
+  .btn[disabled]{filter:grayscale(.4) brightness(.8);pointer-events:none}
+
+  .fallback{display:none;margin-top:16px;padding:16px;border-radius:16px;background:#0d0f15;border:1px dashed rgba(255,255,255,.15);
+    animation:rise .35s ease}
+  .fallback.show{display:block}
+  .fallback h3{font-size:16px;margin-bottom:6px}
+  .fallback p{font-size:14px;color:var(--muted);line-height:1.55}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .status{display:none;align-items:center;justify-content:center;gap:10px;margin-top:12px;font-size:14px;color:var(--muted)}
+  .status.show{display:flex}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--accent2);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* skeleton */
+  .sk{background:linear-gradient(90deg,#151821 25%,#1e2230 50%,#151821 75%);background-size:200% 100%;animation:shimmer 1.3s infinite;border-radius:10px}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .sk-poster{aspect-ratio:16/10;border-radius:0}
+  .sk-line{height:22px;margin-bottom:10px}
+  .sk-chip{height:24px;width:70px;border-radius:999px;display:inline-block;margin-right:8px}
+  .sk-btn{height:52px;border-radius:14px;margin-top:18px}
+
+  /* error */
+  .err{text-align:center;padding:34px 22px 26px}
+  .err-icon{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.3)}
+  .err-icon svg{width:34px;height:34px;fill:var(--accent2)}
+  .err h2{font-size:20px;margin-bottom:8px}
+  .err p{color:var(--muted);font-size:14.5px;line-height:1.6}
+
+  footer{text-align:center;color:#5f6676;font-size:12px;margin-top:22px}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="card">
-    <div id="spinner" class="spinner"></div>
-    <h1>RasVibe</h1>
-    <p id="statusText">আপনার মোবাইলে অ্যাপটি খোলা হচ্ছে...</p>
-
-    <div id="notInstalledNotice" class="notice">
-      আপনার মোবাইলে এই অ্যাপ্লিকেশনটি ডাউনলোড করা নেই
+<div class="backdrop" id="backdrop"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+      <span>Ras<b>Vibe</b></span>
     </div>
+    <span class="badge">মুভি প্রিভিউ</span>
+  </header>
 
-    <a id="openAppBtn" class="btn" href="#">অ্যাপে ওপেন করুন</a>
-    <a id="downloadBtn" class="btn btn-download" href="#" rel="noopener noreferrer">অ্যাপ ডাউনলোড করুন</a>
-  </div>
+  <!-- Skeleton -->
+  <section class="card" id="skeleton" aria-busy="true" aria-label="লোড হচ্ছে">
+    <div class="sk sk-poster"></div>
+    <div class="body">
+      <div class="sk sk-line" style="width:85%"></div>
+      <div class="sk sk-line" style="width:55%"></div>
+      <div style="margin-top:6px"><span class="sk sk-chip"></span><span class="sk sk-chip" style="width:110px"></span></div>
+      <div class="sk sk-btn"></div>
+      <div class="sk sk-btn" style="height:44px;opacity:.6"></div>
+    </div>
+  </section>
 
-  <script>
-    (function () {
-      const PACKAGE_NAME = "com.rasvibe";
-      const APP_SCHEME = "rasvibe";
-      // অ্যাপের ডাউনলোড লিংক: Firebase-এর "apk_url" (অ্যাপ আপডেটেও এটাই ব্যবহার হয়)
-      const FIREBASE_CONFIG_URL = "https://rasvibe-76ab2-default-rtdb.firebaseio.com/.json";
-      const DOWNLOAD_URL = "https://raw.githubusercontent.com/shokaleralo24/RasVibe-App-All-Data/main/RasVibe.apk";
+  <!-- Movie -->
+  <section class="card hidden" id="movieCard">
+    <div class="poster">
+      <span class="chip">RASVIBE EXCLUSIVE</span>
+      <img id="poster" alt="" referrerpolicy="no-referrer" decoding="async">
+      <button class="play-btn" id="posterPlay" aria-label="RasVibe অ্যাপে দেখুন">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="body">
+      <h1 id="title"></h1>
+      <div class="meta" id="meta"></div>
 
-      const params = new URLSearchParams(window.location.search);
-      const targetPath = params.get("path") || "open";
+      <div class="notice">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
+        <span>এই মুভিটি দেখতে শুধুমাত্র আমাদের <b>RasVibe</b> অ্যাপ্লিকেশনে দেখতে পারবেন।</span>
+      </div>
 
-      const cleanParams = new URLSearchParams(params);
-      cleanParams.delete("path");
-      cleanParams.delete("download");
-      const extraQuery = cleanParams.toString();
+      <button class="btn btn-primary" id="openBtn">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> RasVibe অ্যাপে দেখুন
+      </button>
+      <div class="status" id="status"><span class="spinner"></span><span>অ্যাপ খোলা হচ্ছে…</span></div>
 
-      const queryPart = extraQuery ? "?" + extraQuery : "";
-      const customSchemeUrl = `${APP_SCHEME}://${targetPath}${queryPart}`;
-      const finalDownloadUrl = params.get("download") || DOWNLOAD_URL;
+      <div class="fallback" id="fallback">
+        <h3>অ্যাপটি খোলা যায়নি?</h3>
+        <p>মনে হচ্ছে আপনার ফোনে RasVibe ইনস্টল করা নেই। নিচের বোতাম থেকে অ্যাপটি ডাউনলোড করে ইনস্টল করুন, তারপর আবার এই লিংকে চাপুন।</p>
+        <a class="btn btn-primary" id="dlBtn" href="#" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-18l-6 6h4v6h4V8h4z" transform="rotate(180 12 12)"/></svg>
+          RasVibe অ্যাপ ডাউনলোড করুন
+        </a>
+        <button class="btn btn-ghost" id="retryBtn">আবার অ্যাপ খোলার চেষ্টা করুন</button>
+      </div>
+    </div>
+  </section>
 
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      const intentUrl =
-        `intent://${targetPath}${queryPart}` +
-        `#Intent;scheme=${APP_SCHEME};package=${PACKAGE_NAME};end`;
+  <!-- Error -->
+  <section class="card hidden" id="errorCard">
+    <div class="err">
+      <div class="err-icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg></div>
+      <h2 id="errTitle">মুভিটি পাওয়া যায়নি</h2>
+      <p id="errText">লিংকটি সঠিক নয় অথবা মুভিটি সরিয়ে ফেলা হয়েছে।</p>
+      <button class="btn btn-ghost hidden" id="errRetry">আবার চেষ্টা করুন</button>
+      <a class="btn btn-primary" id="errDl" href="#" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-18l-6 6h4v6h4V8h4z" transform="rotate(180 12 12)"/></svg>
+        RasVibe অ্যাপ ডাউনলোড করুন
+      </a>
+    </div>
+  </section>
 
-      const launchUrl = isAndroid ? intentUrl : customSchemeUrl;
+  <footer>© RasVibe · শুধুমাত্র অ্যাপে স্ট্রিমিং</footer>
+</div>
 
-      const spinner = document.getElementById("spinner");
-      const statusText = document.getElementById("statusText");
-      const noticeBox = document.getElementById("notInstalledNotice");
-      const openBtn = document.getElementById("openAppBtn");
-      const downloadBtn = document.getElementById("downloadBtn");
+<script>
+(function () {
+  "use strict";
 
-      openBtn.href = launchUrl;
-      downloadBtn.href = finalDownloadUrl;
+  /* ---------- কনফিগ ---------- */
+  /* নিরাপদ লিস্ট: এই রিপোর GitHub Action প্রতি ঘণ্টায় output_movies.json থেকে বানায় (শুধু id, title, img) */
+  var SHARD_SIZE = 100;
+  var FULL_LIST = "movies.json";
+  function shardUrl(id) { return /^\d+$/.test(id) ? "movies/" + Math.floor(Number(id) / SHARD_SIZE) + ".json" : "movies/other.json"; }
+  var APK_SOURCES = [
+    "https://snttnew-default-rtdb.firebaseio.com/apk_url.json",
+    "https://rasvibe-76ab2-default-rtdb.firebaseio.com/apk_url.json"
+  ];
+  var APK_FALLBACK = "https://raw.githubusercontent.com/shokaleralo24/RasVibe-App-All-Data/main/RasVibe.apk";
+  var DEEP_SCHEME = "rasvibe://open?id=";
+  var FALLBACK_DELAY = 1800;
 
-      // Firebase থেকে সর্বশেষ APK লিংক নিয়ে ডাউনলোড বাটনে বসানো
-      if (!params.get("download")) {
-        fetch(FIREBASE_CONFIG_URL, { cache: "no-store" })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (cfg) {
-            if (!cfg) return;
-            var apk = cfg.apk_url || cfg.update_url || cfg.download_url;
-            if (typeof apk === "string" && /^https?:\/\//i.test(apk.trim())) {
-              downloadBtn.href = apk.trim();
-            }
-          })
-          .catch(function () {});
+  /* শুধু এই ফিল্ডগুলোই মেমোরিতে রাখা হয়; বাকি সব (link, video_url ইত্যাদি) পার্স করার সময়ই বাদ। */
+  var ALLOWED = { id: 1, title: 1, img: 1, thumbnail: 1, year: 1 };
+  var VIDEO_EXT = /\.(mp4|m3u8|mkv|avi|mov|webm|ts|flv)(\?|\||#|$)/i;
+
+  var FALLBACK_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1f2b"/><stop offset="1" stop-color="#0b0d12"/></linearGradient></defs>' +
+    '<rect width="800" height="500" fill="url(#g)"/>' +
+    '<g fill="none" stroke="#2a3040" stroke-width="10"><rect x="300" y="160" width="200" height="150" rx="18"/><path d="M300 200h200M340 160l-20 40M400 160l-20 40M460 160l-20 40"/></g>' +
+    '<text x="400" y="370" fill="#5f6676" font-family="sans-serif" font-size="30" text-anchor="middle">RasVibe</text></svg>');
+
+  /* ---------- হেল্পার ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function show(el) { el.classList.remove("hidden"); }
+  function hide(el) { el.classList.add("hidden"); }
+
+  function getId() {
+    var raw = new URLSearchParams(location.search).get("id") || "";
+    raw = raw.trim();
+    return /^[A-Za-z0-9_-]{1,32}$/.test(raw) ? raw : "";
+  }
+
+  function safeImg(url) {
+    if (typeof url !== "string") return "";
+    url = url.split("|")[0].trim();
+    if (!/^https?:\/\//i.test(url) || VIDEO_EXT.test(url)) return "";
+    try { return encodeURI(decodeURI(url)); } catch (e) { return ""; }
+  }
+
+  function parseTitle(t, yearField) {
+    t = String(t || "").replace(/\s+/g, " ").trim();
+    var m = t.match(/^(.*?)\s*\(((?:19|20)\d{2})\)\s*(.*)$/);
+    var year = yearField ? String(yearField) : (m ? m[2] : "");
+    var name = m && m[1] ? m[1] : t;
+    var tags = m ? m[3] : "";
+    return { name: name || "নামহীন মুভি", year: year, tags: tags };
+  }
+
+  /* JSON reviver: অনুমোদিত নয় এমন কী এবং ভিডিও-সদৃশ যেকোনো স্ট্রিং সাথে সাথে বাদ দেয় */
+  function reviver(key, value) {
+    if (key === "" || /^\d+$/.test(key)) return value;
+    if (!ALLOWED[key]) return undefined;
+    if (typeof value === "string" && VIDEO_EXT.test(value)) return undefined;
+    return value;
+  }
+
+  function fetchJSON(url, ms) {
+    var ctrl = "AbortController" in window ? new AbortController() : null;
+    var timer = ctrl && setTimeout(function () { ctrl.abort(); }, ms || 15000);
+    return fetch(url, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: ctrl && ctrl.signal })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+
+  /* ---------- APK লিংক ---------- */
+  var apkUrl = APK_FALLBACK;
+  function setApk(u) {
+    apkUrl = u;
+    $("dlBtn").href = u;
+    $("errDl").href = u;
+  }
+  setApk(APK_FALLBACK);
+  (function loadApk(i) {
+    if (i >= APK_SOURCES.length) return;
+    fetchJSON(APK_SOURCES[i], 6000).then(function (txt) {
+      var v = JSON.parse(txt);
+      if (v && typeof v === "object") v = v.apk_url;
+      if (typeof v === "string" && /^https:\/\//i.test(v.trim())) setApk(v.trim());
+      else loadApk(i + 1);
+    }).catch(function () { loadApk(i + 1); });
+  })(0);
+
+  /* ---------- রেন্ডার ---------- */
+  function showError(title, text, canRetry) {
+    hide($("skeleton")); hide($("movieCard"));
+    $("errTitle").textContent = title;
+    $("errText").textContent = text;
+    $("errRetry").classList.toggle("hidden", !canRetry);
+    show($("errorCard"));
+    document.title = "RasVibe – " + title;
+  }
+
+  function render(movie, id) {
+    var info = parseTitle(movie.title, movie.year);
+    $("title").textContent = info.name;
+    document.title = info.name + " – RasVibe";
+
+    var meta = $("meta");
+    meta.textContent = "";
+    function chip(txt, cls) { var s = document.createElement("span"); s.textContent = txt; if (cls) s.className = cls; meta.appendChild(s); }
+    if (info.year) chip(info.year, "year");
+    if (info.tags) info.tags.split(" ").filter(function (w) { return w && w.length <= 18; }).slice(0, 4).forEach(function (w) { chip(w); });
+    chip("ID: " + id);
+
+    var img = $("poster");
+    var src = safeImg(movie.img || movie.thumbnail);
+    img.alt = info.name;
+    img.onload = function () {
+      img.classList.add("loaded");
+      if (img.src.indexOf("data:") !== 0) $("backdrop").style.backgroundImage = 'url("' + img.src.replace(/"/g, "%22") + '")';
+    };
+    img.onerror = function () { img.onerror = null; img.src = FALLBACK_IMG; };
+    img.src = src || FALLBACK_IMG;
+
+    hide($("skeleton")); show($("movieCard"));
+  }
+
+  /* ---------- ডিপ লিংক ---------- */
+  var fallbackTimer = null;
+  function openApp() {
+    var id = getId();
+    if (!id) return;
+    $("fallback").classList.remove("show");
+    $("status").classList.add("show");
+    $("openBtn").disabled = true;
+
+    var left = false;
+    function onHide() { if (document.hidden) left = true; }
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
+
+    clearTimeout(fallbackTimer);
+    fallbackTimer = setTimeout(function () {
+      document.removeEventListener("visibilitychange", onHide);
+      $("status").classList.remove("show");
+      $("openBtn").disabled = false;
+      if (!left && !document.hidden) $("fallback").classList.add("show");
+    }, FALLBACK_DELAY);
+
+    window.location.href = DEEP_SCHEME + encodeURIComponent(id);
+  }
+
+  $("openBtn").addEventListener("click", openApp);
+  $("posterPlay").addEventListener("click", openApp);
+  $("retryBtn").addEventListener("click", openApp);
+  $("errRetry").addEventListener("click", function () { hide($("errorCard")); show($("skeleton")); load(); });
+
+  /* ---------- মুভি লোড ---------- */
+  function load() {
+    var id = getId();
+    if (!id) {
+      showError("লিংকটি সঠিক নয়", "এই লিংকে কোনো মুভি আইডি নেই। সঠিক শেয়ার লিংক দিয়ে আবার চেষ্টা করুন।", false);
+      return;
+    }
+    function findIn(txt) {
+      var list = JSON.parse(txt, reviver);
+      if (!Array.isArray(list)) return null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && String(list[i].id) === id) return list[i];
       }
-
-      let appOpened = false;
-
-      document.addEventListener("visibilitychange", function () {
-        if (document.hidden) {
-          appOpened = true;
-        }
-      });
-
-      window.addEventListener("pagehide", function () {
-        appOpened = true;
-      });
-
-      function showDownloadOption() {
-        if (appOpened) return;
-        spinner.style.display = "none";
-        statusText.textContent = "অ্যাপটি ওপেন করা যায়নি। নিচে দেখুন:";
-        noticeBox.classList.add("show");
-        downloadBtn.classList.add("show");
+      return null;
+    }
+    function notFound() {
+      showError("মুভিটি পাওয়া যায়নি", "আইডি " + id + " এর কোনো মুভি খুঁজে পাওয়া যায়নি। হয়তো মুভিটি সরিয়ে ফেলা হয়েছে, তবে অ্যাপে অন্য অনেক মুভি দেখতে পারবেন।", false);
+    }
+    function done(found) {
+      if (!found) return notFound();
+      render({ id: found.id, title: found.title, img: found.img, thumbnail: found.thumbnail, year: found.year }, id);
+    }
+    /* আগে ছোট ভাগটা (~২০ KB), না পেলে পুরো নিরাপদ লিস্ট */
+    fetchJSON(shardUrl(id), 12000).then(function (txt) {
+      var f = findIn(txt);
+      if (f) return done(f);
+      return fetchJSON(FULL_LIST, 20000).then(function (t2) { done(findIn(t2)); });
+    }).catch(function (e) {
+      if (e && /HTTP 404/.test(e.message)) {
+        return fetchJSON(FULL_LIST, 20000).then(function (t2) { done(findIn(t2)); })
+          .catch(function () { showError("লোড করা যায়নি", "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", true); });
       }
+      showError("লোড করা যায়নি", "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", true);
+    });
+  }
 
-      function tryOpenApp() {
-        appOpened = false;
-        window.location.href = launchUrl;
-
-        setTimeout(function () {
-          if (!document.hidden && !appOpened) {
-            showDownloadOption();
-          }
-        }, 1800);
-      }
-
-      openBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        tryOpenApp();
-      });
-
-      tryOpenApp();
-    })();
-  </script>
+  load();
+})();
+</script>
 </body>
 </html>
