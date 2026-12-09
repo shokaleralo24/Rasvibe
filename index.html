@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RasVibe - Opening App...</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1117;
+      color: #f0f6fc;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 28px 20px;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #2f81f7;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 14px;
+      color: #8b949e;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #238636;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .btn-secondary {
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="spinner"></div>
+    <h1>RasVibe ওপেন হচ্ছে...</h1>
+    <p>আপনার ডিভাইসে অ্যাপটি খোলা হচ্ছে। স্বয়ংক্রিয়ভাবে না খুললে নিচের বাটনে চাপ দিন।</p>
+
+    <a id="openAppBtn" class="btn" href="#">অ্যাপে ওপেন করুন</a>
+    <a id="fallbackBtn" class="btn btn-secondary" href="#">অ্যাপ না থাকলে বিকল্প লিংক</a>
+  </div>
+
+  <script>
+    (function () {
+      // আপনার অ্যাপের কাস্টম স্কিম ও ফলব্যাক লিংক নিচে সেট করুন
+      const APP_SCHEME = "rasvibe"; // যেমন: rasvibe://watch?id=...
+      const FALLBACK_URL = "https://github.com/raselmia9"; // অ্যাপ না থাকলে যেখানে যাবে
+
+      const params = new URLSearchParams(window.location.search);
+
+      // URL প্যারামিটার (যেমন ?url=... বা ?id=... বা ?stream=...) থাকলে তা অ্যাপের লিংকে যুক্ত করা হবে
+      const queryString = params.toString();
+      const targetPath = params.get("path") || "open";
+      const cleanParams = new URLSearchParams(params);
+      cleanParams.delete("path");
+      const extraQuery = cleanParams.toString();
+
+      const deepLinkUrl = `${APP_SCHEME}://${targetPath}${extraQuery ? "?" + extraQuery : ""}`;
+      const finalFallback = params.get("fallback") || FALLBACK_URL;
+
+      const openBtn = document.getElementById("openAppBtn");
+      const fallbackBtn = document.getElementById("fallbackBtn");
+
+      openBtn.href = deepLinkUrl;
+      fallbackBtn.href = finalFallback;
+
+      let redirected = false;
+
+      function launchApp() {
+        window.location.href = deepLinkUrl;
+
+        // ইউজার অ্যাপে চলে গেলে পেজ hidden হয়ে যায়; না গেলে ফলব্যাকে নিয়ে যাবে
+        setTimeout(function () {
+          if (!document.hidden && !redirected) {
+            redirected = true;
+            window.location.href = finalFallback;
+          }
+        }, 2000);
+      }
+
+      openBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        redirected = false;
+        launchApp();
+      });
+
+      // পেজ লোড হওয়ার সাথে সাথেই অ্যাপ ওপেন করার চেষ্টা
+      launchApp();
+    })();
+  </script>
+</body>
+</html>
