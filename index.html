@@ -85,7 +85,7 @@
     (function () {
       const PACKAGE_NAME = "com.rasvibe";
       const APP_SCHEME = "rasvibe";
-      const FALLBACK_URL = "https://github.com/raselmia9";
+      const FALLBACK_URL = "https://github.com/shokaleralo24/Rasvibe";
 
       const params = new URLSearchParams(window.location.search);
       const targetPath = params.get("path") || "open";
@@ -99,7 +99,6 @@
       const customSchemeUrl = `${APP_SCHEME}://${targetPath}${queryPart}`;
       const finalFallback = params.get("fallback") || FALLBACK_URL;
 
-      // Android Intent URL (package সহ)
       const isAndroid = /Android/i.test(navigator.userAgent);
       const intentUrl =
         `intent://${targetPath}${queryPart}` +
@@ -124,7 +123,7 @@
             redirected = true;
             window.location.href = finalFallback;
           }
-        }, 2000);
+        }, 2500);
       }
 
       openBtn.addEventListener("click", function (e) {
