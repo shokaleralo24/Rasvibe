@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RasVibe - Opening App...</title>
+  <title>RasVibe</title>
   <style>
     * {
       box-sizing: border-box;
@@ -48,9 +48,26 @@
     p {
       font-size: 14px;
       color: #8b949e;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       line-height: 1.5;
     }
+
+    /* নোটিফিকেশন ব্যানার */
+    .notice {
+      display: none;
+      background: rgba(248, 81, 73, 0.14);
+      border: 1px solid rgba(248, 81, 73, 0.45);
+      color: #ffa198;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .notice.show {
+      display: block;
+    }
+
     .btn {
       display: inline-block;
       width: 100%;
@@ -63,76 +80,105 @@
       font-size: 15px;
       margin-bottom: 10px;
     }
-    .btn-secondary {
-      background: #21262d;
-      border: 1px solid #30363d;
-      color: #c9d1d9;
-      font-size: 13px;
+
+    /* ডাউনলোড বাটন শুরুতে লুকানো থাকবে, অ্যাপ না থাকলে দৃশ্যমান হবে */
+    .btn-download {
+      display: none;
+      background: #1f6feb;
+      color: #ffffff;
+      font-size: 14px;
+    }
+    .btn-download.show {
+      display: inline-block;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="spinner"></div>
-    <h1>RasVibe ওপেন হচ্ছে...</h1>
-    <p>আপনার ডিভাইসে অ্যাপটি খোলা হচ্ছে। স্বয়ংক্রিয়ভাবে না খুললে নিচের বাটনে চাপ দিন।</p>
+    <div id="spinner" class="spinner"></div>
+    <h1>RasVibe</h1>
+    <p id="statusText">আপনার মোবাইলে অ্যাপটি খোলা হচ্ছে...</p>
+
+    <div id="notInstalledNotice" class="notice">
+      আপনার মোবাইলে এই অ্যাপ্লিকেশনটি ডাউনলোড করা নেই
+    </div>
 
     <a id="openAppBtn" class="btn" href="#">অ্যাপে ওপেন করুন</a>
-    <a id="fallbackBtn" class="btn btn-secondary" href="#">অ্যাপ না থাকলে বিকল্প লিংক</a>
+    <a id="downloadBtn" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer">অ্যাপ ডাউনলোড করুন</a>
   </div>
 
   <script>
     (function () {
       const PACKAGE_NAME = "com.rasvibe";
       const APP_SCHEME = "rasvibe";
-      const FALLBACK_URL = "https://github.com/shokaleralo24/Rasvibe";
+      // এখানে আপনার অ্যাপের আসল ডাউনলোড লিংক দিন
+      const DOWNLOAD_URL = "https://github.com/shokaleralo24/Rasvibe";
 
       const params = new URLSearchParams(window.location.search);
       const targetPath = params.get("path") || "open";
 
       const cleanParams = new URLSearchParams(params);
       cleanParams.delete("path");
-      cleanParams.delete("fallback");
+      cleanParams.delete("download");
       const extraQuery = cleanParams.toString();
 
       const queryPart = extraQuery ? "?" + extraQuery : "";
       const customSchemeUrl = `${APP_SCHEME}://${targetPath}${queryPart}`;
-      const finalFallback = params.get("fallback") || FALLBACK_URL;
+      const finalDownloadUrl = params.get("download") || DOWNLOAD_URL;
 
       const isAndroid = /Android/i.test(navigator.userAgent);
       const intentUrl =
         `intent://${targetPath}${queryPart}` +
-        `#Intent;scheme=${APP_SCHEME};package=${PACKAGE_NAME};` +
-        `S.browser_fallback_url=${encodeURIComponent(finalFallback)};end`;
+        `#Intent;scheme=${APP_SCHEME};package=${PACKAGE_NAME};end`;
 
       const launchUrl = isAndroid ? intentUrl : customSchemeUrl;
 
+      const spinner = document.getElementById("spinner");
+      const statusText = document.getElementById("statusText");
+      const noticeBox = document.getElementById("notInstalledNotice");
       const openBtn = document.getElementById("openAppBtn");
-      const fallbackBtn = document.getElementById("fallbackBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
 
       openBtn.href = launchUrl;
-      fallbackBtn.href = finalFallback;
+      downloadBtn.href = finalDownloadUrl;
 
-      let redirected = false;
+      let appOpened = false;
 
-      function launchApp() {
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          appOpened = true;
+        }
+      });
+
+      window.addEventListener("pagehide", function () {
+        appOpened = true;
+      });
+
+      function showDownloadOption() {
+        if (appOpened) return;
+        spinner.style.display = "none";
+        statusText.textContent = "অ্যাপটি ওপেন করা যায়নি। নিচে দেখুন:";
+        noticeBox.classList.add("show");
+        downloadBtn.classList.add("show");
+      }
+
+      function tryOpenApp() {
+        appOpened = false;
         window.location.href = launchUrl;
 
         setTimeout(function () {
-          if (!document.hidden && !redirected) {
-            redirected = true;
-            window.location.href = finalFallback;
+          if (!document.hidden && !appOpened) {
+            showDownloadOption();
           }
-        }, 2500);
+        }, 1800);
       }
 
       openBtn.addEventListener("click", function (e) {
         e.preventDefault();
-        redirected = false;
-        launchApp();
+        tryOpenApp();
       });
 
-      launchApp();
+      tryOpenApp();
     })();
   </script>
 </body>
