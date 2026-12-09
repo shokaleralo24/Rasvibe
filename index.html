@@ -32,6 +32,9 @@
     background:linear-gradient(135deg,var(--accent),#8b0a12);box-shadow:0 6px 18px rgba(229,9,20,.35)}
   .logo svg{width:16px;height:16px;fill:#fff;margin-left:2px}
   .brand b{color:var(--accent2)}
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.03)}
+  .lang button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;cursor:pointer}
+  .lang button.on{background:var(--accent);color:#fff}
   .badge{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:999px;
     background:rgba(255,255,255,.03)}
 
@@ -115,11 +118,14 @@
       <div class="logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
       <span>Ras<b>Vibe</b></span>
     </div>
-    <span class="badge">মুভি প্রিভিউ</span>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="bn" lang="bn">বাংলা</button>
+      <button type="button" data-lang="en" lang="en">EN</button>
+    </div>
   </header>
 
   <!-- Skeleton -->
-  <section class="card" id="skeleton" aria-busy="true" aria-label="লোড হচ্ছে">
+  <section class="card" id="skeleton" aria-busy="true" data-i18n-aria="loading" aria-label="লোড হচ্ছে">
     <div class="sk sk-poster"></div>
     <div class="body">
       <div class="sk sk-line" style="width:85%"></div>
@@ -133,9 +139,9 @@
   <!-- Movie -->
   <section class="card hidden" id="movieCard">
     <div class="poster">
-      <span class="chip">RASVIBE EXCLUSIVE</span>
+      <span class="chip" data-i18n="exclusive">RASVIBE EXCLUSIVE</span>
       <img id="poster" alt="" referrerpolicy="no-referrer" decoding="async">
-      <button class="play-btn" id="posterPlay" aria-label="RasVibe অ্যাপে দেখুন">
+      <button class="play-btn" id="posterPlay" data-i18n-aria="watch" aria-label="RasVibe অ্যাপে দেখুন">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </button>
     </div>
@@ -145,22 +151,22 @@
 
       <div class="notice">
         <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-        <span>এই মুভিটি দেখতে শুধুমাত্র আমাদের <b>RasVibe</b> অ্যাপ্লিকেশনে দেখতে পারবেন।</span>
+        <span data-i18n-html="notice">এই মুভিটি দেখতে শুধুমাত্র আমাদের <b>RasVibe</b> অ্যাপ্লিকেশনে দেখতে পারবেন।</span>
       </div>
 
       <button class="btn btn-primary" id="openBtn">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> RasVibe অ্যাপে দেখুন
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> <span data-i18n="watch">RasVibe অ্যাপে দেখুন</span>
       </button>
-      <div class="status" id="status"><span class="spinner"></span><span>অ্যাপ খোলা হচ্ছে…</span></div>
+      <div class="status" id="status"><span class="spinner"></span><span data-i18n="opening">অ্যাপ খোলা হচ্ছে…</span></div>
 
       <div class="fallback" id="fallback">
-        <h3>অ্যাপটি খোলা যায়নি?</h3>
-        <p>মনে হচ্ছে আপনার ফোনে RasVibe ইনস্টল করা নেই। নিচের বোতাম থেকে অ্যাপটি ডাউনলোড করে ইনস্টল করুন, তারপর আবার এই লিংকে চাপুন।</p>
+        <h3 data-i18n="fbTitle">অ্যাপটি খোলা যায়নি?</h3>
+        <p data-i18n="fbText">মনে হচ্ছে আপনার ফোনে RasVibe ইনস্টল করা নেই। নিচের বোতাম থেকে অ্যাপটি ডাউনলোড করে ইনস্টল করুন, তারপর আবার এই লিংকে চাপুন।</p>
         <a class="btn btn-primary" id="dlBtn" href="#" rel="noopener">
           <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-18l-6 6h4v6h4V8h4z" transform="rotate(180 12 12)"/></svg>
-          RasVibe অ্যাপ ডাউনলোড করুন
+          <span data-i18n="download">RasVibe অ্যাপ ডাউনলোড করুন</span>
         </a>
-        <button class="btn btn-ghost" id="retryBtn">আবার অ্যাপ খোলার চেষ্টা করুন</button>
+        <button class="btn btn-ghost" id="retryBtn" data-i18n="retryOpen">আবার অ্যাপ খোলার চেষ্টা করুন</button>
       </div>
     </div>
   </section>
@@ -171,15 +177,15 @@
       <div class="err-icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg></div>
       <h2 id="errTitle">মুভিটি পাওয়া যায়নি</h2>
       <p id="errText">লিংকটি সঠিক নয় অথবা মুভিটি সরিয়ে ফেলা হয়েছে।</p>
-      <button class="btn btn-ghost hidden" id="errRetry">আবার চেষ্টা করুন</button>
+      <button class="btn btn-ghost hidden" id="errRetry" data-i18n="retry">আবার চেষ্টা করুন</button>
       <a class="btn btn-primary" id="errDl" href="#" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5zm7-18l-6 6h4v6h4V8h4z" transform="rotate(180 12 12)"/></svg>
-        RasVibe অ্যাপ ডাউনলোড করুন
+        <span data-i18n="download">RasVibe অ্যাপ ডাউনলোড করুন</span>
       </a>
     </div>
   </section>
 
-  <footer>© RasVibe · শুধুমাত্র অ্যাপে স্ট্রিমিং</footer>
+  <footer data-i18n="footer">© RasVibe · শুধুমাত্র অ্যাপে স্ট্রিমিং</footer>
 </div>
 
 <script>
@@ -210,6 +216,48 @@
     '<g fill="none" stroke="#2a3040" stroke-width="10"><rect x="300" y="160" width="200" height="150" rx="18"/><path d="M300 200h200M340 160l-20 40M400 160l-20 40M460 160l-20 40"/></g>' +
     '<text x="400" y="370" fill="#5f6676" font-family="sans-serif" font-size="30" text-anchor="middle">RasVibe</text></svg>');
 
+  /* ---------- ভাষা / Language ---------- */
+  var I18N = {
+    bn: {
+      loading: "লোড হচ্ছে", exclusive: "RASVIBE EXCLUSIVE", watch: "RasVibe অ্যাপে দেখুন",
+      notice: "এই মুভিটি দেখতে শুধুমাত্র আমাদের <b>RasVibe</b> অ্যাপ্লিকেশনে দেখতে পারবেন।",
+      opening: "অ্যাপ খোলা হচ্ছে…", fbTitle: "অ্যাপটি খোলা যায়নি?",
+      fbText: "মনে হচ্ছে আপনার ফোনে RasVibe ইনস্টল করা নেই। নিচের বোতাম থেকে অ্যাপটি ডাউনলোড করে ইনস্টল করুন, তারপর আবার এই লিংকে চাপুন।",
+      download: "RasVibe অ্যাপ ডাউনলোড করুন", retryOpen: "আবার অ্যাপ খোলার চেষ্টা করুন", retry: "আবার চেষ্টা করুন",
+      footer: "© RasVibe · শুধুমাত্র অ্যাপে স্ট্রিমিং",
+      badLinkT: "লিংকটি সঠিক নয়", badLinkX: "এই লিংকে কোনো মুভি আইডি নেই। সঠিক শেয়ার লিংক দিয়ে আবার চেষ্টা করুন।",
+      nfT: "মুভিটি পাওয়া যায়নি", nfX: "আইডি {id} এর কোনো মুভি খুঁজে পাওয়া যায়নি। হয়তো মুভিটি সরিয়ে ফেলা হয়েছে, তবে অ্যাপে অন্য অনেক মুভি দেখতে পারবেন।",
+      netT: "লোড করা যায়নি", netX: "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+      untitled: "নামহীন মুভি", pageTitle: "RasVibe – মুভি প্রিভিউ"
+    },
+    en: {
+      loading: "Loading", exclusive: "RASVIBE EXCLUSIVE", watch: "Watch in RasVibe app",
+      notice: "This movie can only be watched in our <b>RasVibe</b> app.",
+      opening: "Opening the app…", fbTitle: "Couldn't open the app?",
+      fbText: "It looks like RasVibe isn't installed on your phone. Download and install the app using the button below, then tap this link again.",
+      download: "Download RasVibe app", retryOpen: "Try opening the app again", retry: "Try again",
+      footer: "© RasVibe · Streaming only in the app",
+      badLinkT: "Invalid link", badLinkX: "This link has no movie ID. Please try again with a correct share link.",
+      nfT: "Movie not found", nfX: "No movie was found with ID {id}. It may have been removed, but you can watch many other movies in the app.",
+      netT: "Couldn't load", netX: "Please check your internet connection and try again.",
+      untitled: "Untitled movie", pageTitle: "RasVibe – Movie Preview"
+    }
+  };
+  var LANG_KEY = "rasvibe_share_lang";
+  var lang = (function () {
+    var q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+    if (I18N[q]) return q;
+    try { var s = localStorage.getItem(LANG_KEY); if (I18N[s]) return s; } catch (e) {}
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    return /^bn/i.test(nav) ? "bn" : "en";
+  })();
+  function t(k, vars) {
+    var v = (I18N[lang] && I18N[lang][k]) || I18N.bn[k] || k;
+    if (vars) for (var n in vars) v = v.split("{" + n + "}").join(vars[n]);
+    return v;
+  }
+  var lastError = null, currentMovie = null;
+
   /* ---------- হেল্পার ---------- */
   var $ = function (id) { return document.getElementById(id); };
   function show(el) { el.classList.remove("hidden"); }
@@ -234,7 +282,7 @@
     var year = yearField ? String(yearField) : (m ? m[2] : "");
     var name = m && m[1] ? m[1] : t;
     var tags = m ? m[3] : "";
-    return { name: name || "নামহীন মুভি", year: year, tags: tags };
+    return { name: name || t("untitled"), year: year, tags: tags };
   }
 
   /* JSON reviver: অনুমোদিত নয় এমন কী এবং ভিডিও-সদৃশ যেকোনো স্ট্রিং সাথে সাথে বাদ দেয় */
@@ -272,6 +320,10 @@
   })(0);
 
   /* ---------- রেন্ডার ---------- */
+  function showErrorKey(tk, xk, canRetry, vars) {
+    lastError = [tk, xk, canRetry, vars];
+    showError(t(tk), t(xk, vars), canRetry);
+  }
   function showError(title, text, canRetry) {
     hide($("skeleton")); hide($("movieCard"));
     $("errTitle").textContent = title;
@@ -282,6 +334,7 @@
   }
 
   function render(movie, id) {
+    currentMovie = [movie, id]; lastError = null;
     var info = parseTitle(movie.title, movie.year);
     $("title").textContent = info.name;
     document.title = info.name + " – RasVibe";
@@ -334,15 +387,22 @@
   $("openBtn").addEventListener("click", openApp);
   $("posterPlay").addEventListener("click", openApp);
   $("retryBtn").addEventListener("click", openApp);
-  $("errRetry").addEventListener("click", function () { hide($("errorCard")); show($("skeleton")); load(); });
+  $("errRetry").addEventListener("click", function () { lastError = null; hide($("errorCard")); show($("skeleton")); load(); });
 
   /* ---------- মুভি লোড ---------- */
   function load() {
     var id = getId();
     if (!id) {
-      showError("লিংকটি সঠিক নয়", "এই লিংকে কোনো মুভি আইডি নেই। সঠিক শেয়ার লিংক দিয়ে আবার চেষ্টা করুন।", false);
+      showErrorKey("badLinkT", "badLinkX", false);
       return;
     }
+    /* নতুন লিংকে টাইটেল সাথেই থাকে (&t=...): কোনো লিস্ট লোড না করেই সরাসরি দেখানো হয় */
+    var linkTitle = (new URLSearchParams(location.search).get("t") || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 150);
+    if (linkTitle && !VIDEO_EXT.test(linkTitle) && !/:\/\//.test(linkTitle)) {
+      render({ id: id, title: linkTitle, img: "" }, id);
+      return;
+    }
+    /* পুরনো লিংক (শুধু id): নিরাপদ লিস্ট থেকে খোঁজা হয় */
     function findIn(txt) {
       var list = JSON.parse(txt, reviver);
       if (!Array.isArray(list)) return null;
@@ -352,7 +412,7 @@
       return null;
     }
     function notFound() {
-      showError("মুভিটি পাওয়া যায়নি", "আইডি " + id + " এর কোনো মুভি খুঁজে পাওয়া যায়নি। হয়তো মুভিটি সরিয়ে ফেলা হয়েছে, তবে অ্যাপে অন্য অনেক মুভি দেখতে পারবেন।", false);
+      showErrorKey("nfT", "nfX", false, { id: id });
     }
     function done(found) {
       if (!found) return notFound();
@@ -366,11 +426,28 @@
     }).catch(function (e) {
       if (e && /HTTP 404/.test(e.message)) {
         return fetchJSON(FULL_LIST, 20000).then(function (t2) { done(findIn(t2)); })
-          .catch(function () { showError("লোড করা যায়নি", "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", true); });
+          .catch(function () { showErrorKey("netT", "netX", true); });
       }
-      showError("লোড করা যায়নি", "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", true);
+      showErrorKey("netT", "netX", true);
     });
   }
+
+  function applyLang(l) {
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+    document.querySelectorAll(".lang button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === l); });
+    if (lastError) showErrorKey.apply(null, lastError);
+    else if (currentMovie) render(currentMovie[0], currentMovie[1]);
+    else document.title = t("pageTitle");
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
+  });
+  applyLang(lang);
 
   load();
 })();
