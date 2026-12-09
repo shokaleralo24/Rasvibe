@@ -104,15 +104,16 @@
     </div>
 
     <a id="openAppBtn" class="btn" href="#">অ্যাপে ওপেন করুন</a>
-    <a id="downloadBtn" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer">অ্যাপ ডাউনলোড করুন</a>
+    <a id="downloadBtn" class="btn btn-download" href="#" rel="noopener noreferrer">অ্যাপ ডাউনলোড করুন</a>
   </div>
 
   <script>
     (function () {
       const PACKAGE_NAME = "com.rasvibe";
       const APP_SCHEME = "rasvibe";
-      // এখানে আপনার অ্যাপের আসল ডাউনলোড লিংক দিন
-      const DOWNLOAD_URL = "https://github.com/shokaleralo24/Rasvibe";
+      // অ্যাপের ডাউনলোড লিংক: Firebase-এর "apk_url" (অ্যাপ আপডেটেও এটাই ব্যবহার হয়)
+      const FIREBASE_CONFIG_URL = "https://rasvibe-76ab2-default-rtdb.firebaseio.com/.json";
+      const DOWNLOAD_URL = "https://raw.githubusercontent.com/shokaleralo24/RasVibe-App-All-Data/main/RasVibe.apk";
 
       const params = new URLSearchParams(window.location.search);
       const targetPath = params.get("path") || "open";
@@ -141,6 +142,20 @@
 
       openBtn.href = launchUrl;
       downloadBtn.href = finalDownloadUrl;
+
+      // Firebase থেকে সর্বশেষ APK লিংক নিয়ে ডাউনলোড বাটনে বসানো
+      if (!params.get("download")) {
+        fetch(FIREBASE_CONFIG_URL, { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (cfg) {
+            if (!cfg) return;
+            var apk = cfg.apk_url || cfg.update_url || cfg.download_url;
+            if (typeof apk === "string" && /^https?:\/\//i.test(apk.trim())) {
+              downloadBtn.href = apk.trim();
+            }
+          })
+          .catch(function () {});
+      }
 
       let appOpened = false;
 
