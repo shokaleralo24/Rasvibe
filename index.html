@@ -83,34 +83,42 @@
 
   <script>
     (function () {
-      // আপনার অ্যাপের কাস্টম স্কিম ও ফলব্যাক লিংক নিচে সেট করুন
-      const APP_SCHEME = "rasvibe"; // যেমন: rasvibe://watch?id=...
-      const FALLBACK_URL = "https://github.com/raselmia9"; // অ্যাপ না থাকলে যেখানে যাবে
+      const PACKAGE_NAME = "com.rasvibe";
+      const APP_SCHEME = "rasvibe";
+      const FALLBACK_URL = "https://github.com/raselmia9";
 
       const params = new URLSearchParams(window.location.search);
-
-      // URL প্যারামিটার (যেমন ?url=... বা ?id=... বা ?stream=...) থাকলে তা অ্যাপের লিংকে যুক্ত করা হবে
-      const queryString = params.toString();
       const targetPath = params.get("path") || "open";
+
       const cleanParams = new URLSearchParams(params);
       cleanParams.delete("path");
+      cleanParams.delete("fallback");
       const extraQuery = cleanParams.toString();
 
-      const deepLinkUrl = `${APP_SCHEME}://${targetPath}${extraQuery ? "?" + extraQuery : ""}`;
+      const queryPart = extraQuery ? "?" + extraQuery : "";
+      const customSchemeUrl = `${APP_SCHEME}://${targetPath}${queryPart}`;
       const finalFallback = params.get("fallback") || FALLBACK_URL;
+
+      // Android Intent URL (package সহ)
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const intentUrl =
+        `intent://${targetPath}${queryPart}` +
+        `#Intent;scheme=${APP_SCHEME};package=${PACKAGE_NAME};` +
+        `S.browser_fallback_url=${encodeURIComponent(finalFallback)};end`;
+
+      const launchUrl = isAndroid ? intentUrl : customSchemeUrl;
 
       const openBtn = document.getElementById("openAppBtn");
       const fallbackBtn = document.getElementById("fallbackBtn");
 
-      openBtn.href = deepLinkUrl;
+      openBtn.href = launchUrl;
       fallbackBtn.href = finalFallback;
 
       let redirected = false;
 
       function launchApp() {
-        window.location.href = deepLinkUrl;
+        window.location.href = launchUrl;
 
-        // ইউজার অ্যাপে চলে গেলে পেজ hidden হয়ে যায়; না গেলে ফলব্যাকে নিয়ে যাবে
         setTimeout(function () {
           if (!document.hidden && !redirected) {
             redirected = true;
@@ -125,7 +133,6 @@
         launchApp();
       });
 
-      // পেজ লোড হওয়ার সাথে সাথেই অ্যাপ ওপেন করার চেষ্টা
       launchApp();
     })();
   </script>
