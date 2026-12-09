@@ -244,8 +244,7 @@
     var q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
     if (I18N[q]) return q;
     try { var s = localStorage.getItem(LANG_KEY); if (I18N[s]) return s; } catch (e) {}
-    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
-    return /^bn/i.test(nav) ? "bn" : "en";
+    return "bn"; /* ডিফল্টভাবে বাংলা */
   })();
   function t(k, vars) {
     var v = (I18N[lang] && I18N[lang][k]) || I18N.bn[k] || k;
